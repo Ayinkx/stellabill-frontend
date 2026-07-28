@@ -1,3 +1,5 @@
+import "./InvoiceList.css";
+
 type Invoice = {
   id: string;
   date: string;
@@ -11,18 +13,45 @@ type Props = {
 };
 
 export default function InvoiceList({ invoices }: Props) {
+  const generatedAt = new Date().toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+  });
+
   return (
-    <div>
+    <section className="invoice-list" aria-labelledby="invoice-list-title">
+      <div className="invoice-list__print-header" aria-hidden="true">
+        <div>
+          <h2 id="invoice-list-title" className="invoice-list__title">
+            Billing history
+          </h2>
+          <p className="invoice-list__subtitle">
+            Printable invoice summary for records and reconciliation.
+          </p>
+        </div>
+        <p className="invoice-list__meta">Generated {generatedAt}</p>
+      </div>
+
       {/* ================= DESKTOP TABLE ================= */}
-      <div className="hidden md:block">
-        <table className="w-full border border-gray-300 rounded-lg overflow-hidden">
+      <div className="invoice-list__desktop hidden md:block">
+        <table className="invoice-list__table w-full border border-gray-300 rounded-lg overflow-hidden">
+          <caption className="invoice-list__sr-only">Billing history invoices and payment status</caption>
           <thead className="bg-gray-100 text-left">
             <tr>
-              <th className="p-3">Invoice</th>
-              <th className="p-3">Date</th>
-              <th className="p-3">Status</th>
-              <th className="p-3">Total</th>
-              <th className="p-3"></th>
+              <th scope="col" className="p-3">
+                Invoice
+              </th>
+              <th scope="col" className="p-3">
+                Date
+              </th>
+              <th scope="col" className="p-3">
+                Status
+              </th>
+              <th scope="col" className="p-3">
+                Total
+              </th>
+              <th scope="col" className="p-3"></th>
             </tr>
           </thead>
 
@@ -34,13 +63,7 @@ export default function InvoiceList({ invoices }: Props) {
 
                 <td className="p-3">
                   <span
-                    className={`px-2 py-1 rounded text-sm ${
-                      inv.status === "paid"
-                        ? "bg-green-100 text-green-700"
-                        : inv.status === "pending"
-                        ? "bg-yellow-100 text-yellow-700"
-                        : "bg-red-100 text-red-700"
-                    }`}
+                    className={`invoice-list__status invoice-list__status--${inv.status} px-2 py-1 rounded text-sm`}
                   >
                     {inv.status}
                   </span>
@@ -52,8 +75,9 @@ export default function InvoiceList({ invoices }: Props) {
 
                 <td className="p-3">
                   <button
-                    className="text-blue-600 hover:underline"
+                    className="invoice-list__download text-blue-600 hover:underline"
                     aria-label={`Download invoice ${inv.id}`}
+                    type="button"
                   >
                     Download
                   </button>
@@ -65,7 +89,7 @@ export default function InvoiceList({ invoices }: Props) {
       </div>
 
       {/* ================= MOBILE CARDS ================= */}
-      <div className="md:hidden space-y-3">
+      <div className="invoice-list__mobile md:hidden space-y-3">
         {invoices.map((inv) => (
           <div
             key={inv.id}
@@ -74,13 +98,7 @@ export default function InvoiceList({ invoices }: Props) {
             <div className="flex justify-between items-center">
               <span className="font-semibold">{inv.id}</span>
               <span
-                className={`px-2 py-1 text-xs rounded ${
-                  inv.status === "paid"
-                    ? "bg-green-100 text-green-700"
-                    : inv.status === "pending"
-                    ? "bg-yellow-100 text-yellow-700"
-                    : "bg-red-100 text-red-700"
-                }`}
+                className={`invoice-list__status invoice-list__status--${inv.status} px-2 py-1 text-xs rounded`}
               >
                 {inv.status}
               </span>
@@ -95,14 +113,15 @@ export default function InvoiceList({ invoices }: Props) {
             </div>
 
             <button
-              className="mt-3 w-full bg-blue-600 text-white py-2 rounded hover:bg-blue-700"
+              className="invoice-list__download mt-3 w-full bg-blue-600 text-white py-2 rounded hover:bg-blue-700"
               aria-label={`Download invoice ${inv.id}`}
+              type="button"
             >
               Download
             </button>
           </div>
         ))}
       </div>
-    </div>
+    </section>
   );
 }
